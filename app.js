@@ -7,8 +7,10 @@
 import { listXiso } from './lib/xiso.js';
 import { checkGameFiles, describeProblems, optionalPaths } from './lib/game_check.js';
 import { checkUpdate, updateFromPackage } from './lib/update.js';
+import { lang, lockLanguage, t, translatePage } from './lib/i18n.js';  // nfsmw-nx2: German and English
 import { prepareLsfg } from './lib/lsfg.js';  // 2026-12-11 (pgr4-nx hand-off 6): LSFG's shaders
 
+translatePage();
 const $ = (id) => document.getElementById(id);
 const folderInput = $('folder'), isoInput = $('iso'), chosen = $('chosen'), detected = $('detected');
 const dlcInput = $('dlc'), dlcFolderInput = $('dlc-folder'), dlcChosen = $('dlc-chosen'), dlcDetected = $('dlc-detected');
@@ -31,9 +33,11 @@ let downloadFrame = null;
 
 // the texts of game.json (trusted: the port's own file, as the page's HTML is)
 game.then((g) => {
-  document.title = `${g.package} web installer`;
+  document.title = g.heading || `${g.package} web installer`;
   for (const el of document.querySelectorAll('[data-game]')) el.textContent = g[el.dataset.game];
-  for (const el of document.querySelectorAll('[data-text]')) el.innerHTML = g.texts?.[el.dataset.text] || '';
+  for (const el of document.querySelectorAll('[data-text]')) {
+    el.innerHTML = g[`texts_${lang}`]?.[el.dataset.text] || g.texts?.[el.dataset.text] || '';
+  }
   if ($('dlc-step')) $('dlc-step').hidden = !g.dlc;  // a port's page may leave the DLC step out (blur-nx-installer)
   $('update-step').hidden = !g.update;
   $('lsfg-step').hidden = !g.lsfg;  // 2026-12-11: a port built with LSFG (the base's deko3d builds are)
@@ -41,7 +45,8 @@ game.then((g) => {
   // the steps' numbers, over the ones this game shows
   let n = 0;
   for (const el of document.querySelectorAll('section:not([hidden]) h2 .n')) el.textContent = `${++n}. `;
-  $('compile-row').hidden = !g.shaders;
+  $('compile-row').hidden = !g.shaders || g.compile === false;
+  if (g.compile === false) compileBox.checked = false;
   $('movies-row').hidden = !g.movies;
   $('audio-row').hidden = !g.audio;
   $('reencode-note').hidden = !g.movies && !g.audio;
@@ -49,9 +54,9 @@ game.then((g) => {
   if (g.texts?.audio) $('audio-text').innerHTML = g.texts.audio;
   $('leave-out-row').hidden = !g.leave_out;  // ilomilo-nx (2026-11-26): the trial's movie, left out by default
   if (g.leave_out?.text) $('leave-out-text').innerHTML = g.leave_out.text;
-  create.textContent = `Create ${g.package}.zip`;
+  create.textContent = t(`Create ${g.package}.zip`);
   manifest.then((m) => {
-    $('version').textContent = `version ${m.version}`;
+    $('version').textContent = t(`version ${m.version}`);
     // ssasr-nx-installer (2026-12-02; the user: "installer we will give option for 95% coverage or 99% coverage"): the
     // shader compile's coverage levels (build.coverage, tools/make_release.py --coverage), the first chosen
     const levels = m.builds[0]?.coverage || [];
@@ -79,14 +84,14 @@ compileBox.addEventListener('change', () => {
 
 function log(text, error = false) {
   const line = document.createElement('div');
-  line.textContent = text;
+  line.textContent = t(text);
   if (error) line.className = 'error';
   logBox.appendChild(line);
   logBox.scrollTop = logBox.scrollHeight;
 }
 
 function formatSize(bytes) {
-  return bytes >= 1 << 30 ? `${(bytes / (1 << 30)).toFixed(2)} GB` : `${(bytes / (1 << 20)).toFixed(0)} MB`;
+  return bytes >= 1 << 30 ? `${(bytes / (1 << 30)).toFixed(2).replace('.', lang === 'de' ? ',' : '.')} GB` : `${(bytes / (1 << 20)).toFixed(0)} MB`;
 }
 
 async function sha256(blob) {
@@ -97,13 +102,14 @@ async function sha256(blob) {
 function show(state, text, box = detected) {
   box.hidden = false;
   box.className = `detected ${state}`;
-  box.textContent = text;
+  box.textContent = t(text);
 }
 
 let needsUpdate = false;
 game.then((g) => { needsUpdate = !!g.update; updateCreate(); });
 
 function updateCreate() {
+  lockLanguage(busy);
   create.disabled = busy || lsfgBusy || !entries || (needsUpdate && !update);
 }
 
@@ -113,7 +119,7 @@ async function choose(list, what) {
   updateCreate();
   const g = await game;
   const total = list.reduce((n, e) => n + e.size, 0);
-  chosen.textContent = `${what}: ${list.length} files, ${formatSize(total)}`;
+  chosen.textContent = t(`${what}: ${list.length} files, ${formatSize(total)}`);
   const xex = list.find((e) => e.path.toLowerCase() === 'default.xex');
   if (!xex) {
     show('bad', 'No default.xex: choose the folder the game disc was extracted to, or the disc image.');
@@ -362,6 +368,7 @@ create.addEventListener('click', async () => {
   }
   const zipName = `${(await game).package}.zip`;
   busy = true;
+  lockLanguage(true);
   create.disabled = true;
   bar.hidden = false;
   bar.value = 0;

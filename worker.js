@@ -76,16 +76,31 @@ function gameFiles(entries) {
   }));
 }
 
-// count Web Workers of a script, each started and ready, as lib/pool.js takes them
-function startWorkers(script, count) {
-  return Promise.all(Array.from({ length: count }, () => new Promise((resolve, reject) => {
+// count Web Workers of a script, each started and ready, as lib/pool.js takes them. nfsmw-nx2: when the browser has no
+// memory for them all (a computer short of memory), all are stopped and half as many as did start are tried:
+// the others need room to grow while they work.
+async function startWorkers(script, count) {
+  const started = [];
+  const results = await Promise.allSettled(Array.from({ length: count }, () => new Promise((resolve, reject) => {
     const w = new Worker(script, { type: 'module' });
-    w.onerror = (e) => reject(new Error(`${script}: ${e.message}`));
+    started.push(w);
+    w.onerror = (e) => {
+      e.preventDefault();  // handled here: not the page's error too
+      reject(new Error(`${script}: ${e.message}`));
+    };
     w.addEventListener('message', ({ data }) => {
       if (data.ready) resolve({ w, version: data.version, zxcVersion: data.zxcVersion, post: (m, t) => w.postMessage(m, t),
                                 onMessage: (cb) => w.addEventListener('message', ({ data: d }) => cb(d)) });
     }, { once: true });
   })));
+  const failed = results.find((r) => r.status === 'rejected');
+  if (!failed) return results.map((r) => r.value);
+  for (const w of started) w.terminate();
+  if (count === 1) throw failed.reason;
+  const ready = results.filter((r) => r.status === 'fulfilled').length;
+  const fewer = Math.max(1, ready >> 1);
+  postMessage({ type: 'log', text: `Not enough memory in this browser for ${count} workers: going on with ${fewer} (slower).` });
+  return startWorkers(script, fewer);
 }
 
 // One kind of worker as lib/install.js takes it: { run, version, stop() }.
@@ -98,6 +113,10 @@ async function tool(script, count, wrap) {
 self.onmessage = async ({ data }) => {
   const sink = portSink(data.port);
   try {
+    // nfsmw-nx2: a 32-bit browser (on 64-bit Windows: wow64) has too little address space: its tab dies while packing
+    const ua = await navigator.userAgentData?.getHighEntropyValues?.(['wow64', 'bitness']).catch(() => null);
+    if (ua?.wow64 || ua?.bitness === '32')
+      throw new Error('this is a 32-bit browser, which has too little memory for this. Use the 64-bit version of Chrome, Edge or Brave.');
     const [game, manifest] = (await Promise.all([fetchBytes('./game.json'), fetchBytes('./release/manifest.json')]))
       .map((b) => JSON.parse(new TextDecoder().decode(b)));
     const cores = Math.max(1, Math.min(16, (navigator.hardwareConcurrency || 4) - 1));

@@ -26,6 +26,7 @@ XXHASH_DIR=$BANJO_NX/sdk/thirdparty/xxHash
 FMT_DIR=$BANJO_NX/sdk/thirdparty/fmt/include
 em++ -std=c++20 -O2 -I"$XENOS/.." -I"$XENOS" -I"$FMT_DIR" -I"$XXHASH_DIR" -include "$HERE/renut_hlsl_pch.h" \
   -Wno-null-arithmetic -fms-extensions -DFMT_HEADER_ONLY -DXXH_INLINE_ALL -DRENUT_RECOMP \
+  -DRENUT_INTERPOLATOR_COLOR2_5 -DNFSMW_QUAD_LOD -DRENUT_XENOS_XMUL \
   "$HERE/renut_hlsl_frontend.cpp" "$XENOS/shader_recompiler.cpp" -o "$OUT/renut_hlsl.mjs" \
   -sEXPORT_NAME=createRenutHlslModule -sEXPORT_ES6=1 -sMODULARIZE=1 -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 \
   -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=4MB -sEXPORTED_RUNTIME_METHODS=FS,callMain -sENVIRONMENT=web,worker,node

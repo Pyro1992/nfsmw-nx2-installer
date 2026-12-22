@@ -33,5 +33,5 @@ built on [renut-nx-webinstaller](https://github.com/ChanseyIsTheBest/renut-nx-we
 (Emscripten 6.0.11). `wasm/zxc.*`, `wasm/xma.*` and `wasm/wmv3.*` are vivapinata-nx-installer's, built by
 `wasm/src/zxc/build.sh`, `wasm/src/xma/build.sh` and `wasm/src/wmv3/build.sh` (Emscripten).
 
-The licenses of the software in the NRO are listed in the port's repository, with its source code. The example's
-`icon.png` is Beautiful Katamari's artwork, © Bandai Namco Entertainment.
+The licenses of the software in the NRO are listed in the port's repository, with its source code.
+`icon.png` is Need for Speed: Most Wanted's artwork, © Electronic Arts Inc.

@@ -1,0 +1,37 @@
+# NFSMW-NX settings. Change them with the game menu (L + R + Right) or here, with the game closed.
+# Every key here is a top-level key (no tables). A key that is not here has its default value.
+
+# Antialiasing: in handheld mode and docked (Off, FXAA or SMAA; msaa_level: 1 = off, 2 or 4)
+renut_aa_handheld = "SMAA"
+msaa_level_handheld = 2
+renut_aa_docked = "SMAA"
+msaa_level_docked = 1
+
+# Log: "info" writes more, for bug reports
+log_level = "warn"
+
+# The engine's: leave these as they are
+gpu_plugin = "xenos"
+nfsmw_renderizador = "deko3d_d3d"
+readback_resolve = "fast"
+video_mode_refresh_rate = 30.0
+content_carpeta_por_nombre = true
+switch_perf_count_calls = false
+nfsmw_escenario_alcance = 100
+nfsmw_nativo_anillo_nucleo = -1
+nfsmw_switch_nvmap_mb = 32
+nfsmw_nativo_texturas_pool_slab_mb = 16
+nfsmw_io_ventana_kb = 64
+nfsmw_io_ventanas_max = 128
+nfsmw_audio_30hz_pasos_iguales = false
+nfsmw_precarga_trozos = false
+renut_lock_textures_always_checked = false
+renut_lock_whole_hash = false
+renut_fetch_lead_bytes = false
+blur_renut_texture_pool = false
+ssasr_renut_host50_always_compare = "0x2880,0x28C0,0x2C80,0x2E80,0x2F40,0x30C0,0x3100,0x3180,0x3200,0x3280"
+sasrt_deko3d_depth_resolve = false
+banjo_renut_vertex_finite = false
+banjo_renut_draw_counts = false
+dishonored_renut_zero_level_recheck = false
+dishonored_renut_vertex_readable_check = false

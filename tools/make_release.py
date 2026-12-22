@@ -201,6 +201,9 @@ def main():
             sys.exit(f'{len(missing)} of the {len(wanted)} shaders are neither in default.xex nor in a record '
                      f'(the NRO must carry those itself): {", ".join(missing[:8])}')
         build['shaders'] = {'image_sha256': sorted(set(in_image.values())), 'records': records, 'nro': sorted(nro)}
+        # nfsmw-nx2: the names the NRO looks another disc's shaders up by (tools/nfsmw_records.py --alias)
+        if isinstance(raw_records, dict) and raw_records.get('alias'):
+            build['shaders']['alias'] = raw_records['alias']
         print(f'shaders: {len(wanted)}: {len(in_image)} in default.xex, '
               f'{len(wanted) - len(in_image) - len(nro)} in {len(records)} records of the game\'s files, '
               f'{len(nro)} in the NRO')
